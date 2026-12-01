@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "Sinkronizimi dështoi",
+    "areaSyncFailed": "${area}: përditësimi dështoi",
     "pupilNotOnAccount": "Ky nxënës nuk është më në llogari. Zgjidhni përsëri nxënësin.",
     "lastSync": "Sinkronizimi i fundit: ${time}",
     "neverSynced": "Asnjëherë e sinkronizuar",

@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "A szinkronizálás sikertelen",
+    "areaSyncFailed": "${area}: nem sikerült frissíteni",
     "pupilNotOnAccount": "Ez a tanuló már nincs a fiókban. Válassza ki újra a tanulót.",
     "lastSync": "Utolsó szinkronizálás: ${time}",
     "neverSynced": "Még nem szinkronizált",

@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "Sinhronizācija neizdevās",
+    "areaSyncFailed": "${area}: neizdevās atjaunināt",
     "pupilNotOnAccount": "Šis skolēns vairs nav kontā. Izvēlieties skolēnu vēlreiz.",
     "lastSync": "Pēdējā sinhronizācija: ${time}",
     "neverSynced": "Nekad nav sinhronizēts",

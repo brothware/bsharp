@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "Synchronizace selhala",
+    "areaSyncFailed": "${area}: aktualizace se nezdařila",
     "pupilNotOnAccount": "Tento žák už na účtu není. Vyberte žáka znovu.",
     "lastSync": "Poslední synchronizace: ${time}",
     "neverSynced": "Nikdy nesynchronizováno",

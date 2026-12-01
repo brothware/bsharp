@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "Theip ar an sioncronu",
+    "areaSyncFailed": "${area}: theip ar an nuashonrú",
     "pupilNotOnAccount": "Níl an dalta seo ar an gcuntas a thuilleadh. Roghnaigh an dalta arís.",
     "lastSync": "Sioncronithe go deireanach: ${time}",
     "neverSynced": "Nar sioncroniodh riamh",

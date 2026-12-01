@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "सिंक विफल",
+    "areaSyncFailed": "${area}: अपडेट नहीं हो सका",
     "pupilNotOnAccount": "यह छात्र अब खाते में नहीं है। छात्र को फिर से चुनें।",
     "lastSync": "अंतिम सिंक: ${time}",
     "neverSynced": "कभी सिंक नहीं हुआ",

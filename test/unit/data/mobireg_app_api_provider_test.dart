@@ -481,4 +481,133 @@ void main() {
     expect(body['JWTToken'], server.issuedToken);
     expect(body.keys.toList(), ['view', 'format', 'token', 'JWTToken']);
   });
+
+  group('a view that cannot be read', () {
+    const unreadable = <String, dynamic>{
+      'items': [
+        <String, dynamic>{'id': 1},
+      ],
+    };
+
+    Future<Set<DataProviderCapability>> load() async {
+      await provider.authenticate(school: 'sp1', login: 'p', password: 's');
+      return provider.loadSchoolData(ref(), studentId: 6339);
+    }
+
+    MobiregDataProvider hydrateFresh(ProviderContainer fresh) {
+      final restoring = MobiregDataProvider(
+        clientFactory: server.factoryFor,
+        sessions: AppApiSessionRegistry(),
+      );
+      expect(
+        restoring.hydrateFromCache(
+          fresh.read(Provider((ref) => ref)),
+          fresh.read(syncCacheProvider),
+          studentId: 6339,
+        ),
+        isTrue,
+      );
+      return restoring;
+    }
+
+    ProviderContainer freshContainer() {
+      final fresh = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(
+            container.read(sharedPreferencesProvider),
+          ),
+        ],
+      );
+      addTearDown(fresh.dispose);
+      return fresh;
+    }
+
+    test('fails only its own area and loads the rest', () async {
+      server.viewOverrides['reprimands'] = unreadable;
+
+      final failedAreas = await load();
+
+      expect(failedAreas, {DataProviderCapability.notes});
+      expect(container.read(resolvedGradesProvider), isNotEmpty);
+      expect(container.read(resolvedEventsProvider), isNotEmpty);
+      expect(container.read(attendancesProvider), isNotEmpty);
+      expect(container.read(testsProvider), isNotEmpty);
+    });
+
+    test('a clean load fails no area', () async {
+      expect(await load(), isEmpty);
+    });
+
+    test('names the area each view feeds', () async {
+      server.viewOverrides
+        ..['marks'] = <String, dynamic>{}
+        ..['tests'] = unreadable
+        ..['announcements'] = <String, dynamic>{};
+
+      expect(await load(), {
+        DataProviderCapability.grades,
+        DataProviderCapability.tests,
+        DataProviderCapability.bulletins,
+      });
+    });
+
+    test('an unreadable timetable fails schedule and attendance', () async {
+      server.timetableOverride = <String, dynamic>{};
+
+      expect(await load(), {
+        DataProviderCapability.schedule,
+        DataProviderCapability.attendance,
+      });
+    });
+
+    test('keeps the data of the previous sync for its area', () async {
+      await load();
+      final previous = container.read(reprimandsProvider);
+      server.viewOverrides['reprimands'] = unreadable;
+
+      await load();
+
+      expect(previous, isNotEmpty);
+      expect(container.read(reprimandsProvider), previous);
+    });
+
+    test('keeps its last good copy in the offline cache', () async {
+      await load();
+      server.viewOverrides['reprimands'] = unreadable;
+      await load();
+      final fresh = freshContainer();
+
+      hydrateFresh(fresh);
+
+      expect(fresh.read(reprimandsProvider), isNotEmpty);
+    });
+
+    test('with no cached copy the rest still restores offline', () async {
+      server.viewOverrides['reprimands'] = unreadable;
+      await load();
+      final fresh = freshContainer();
+
+      hydrateFresh(fresh);
+
+      expect(fresh.read(resolvedGradesProvider), isNotEmpty);
+      expect(fresh.read(reprimandsProvider), isEmpty);
+    });
+
+    test('an unreadable base view still fails the whole load', () async {
+      server.viewOverrides['subjects'] = <String, dynamic>{};
+
+      await expectLater(load(), throwsFormatException);
+    });
+  });
+
+  test('school data covers the areas its views feed', () {
+    expect(provider.areasCovered(SyncOperation.schoolData), {
+      DataProviderCapability.grades,
+      DataProviderCapability.schedule,
+      DataProviderCapability.attendance,
+      DataProviderCapability.tests,
+      DataProviderCapability.notes,
+      DataProviderCapability.bulletins,
+    });
+  });
 }

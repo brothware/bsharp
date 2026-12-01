@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "Sinchronizacija nepavyko",
+    "areaSyncFailed": "${area}: nepavyko atnaujinti",
     "pupilNotOnAccount": "Šio mokinio paskyroje nebėra. Pasirinkite mokinį iš naujo.",
     "lastSync": "Paskutinė sinchronizacija: ${time}",
     "neverSynced": "Niekada nesinchronizuota",

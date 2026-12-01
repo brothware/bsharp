@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "Sünkroonimine ebaõnnestus",
+    "areaSyncFailed": "${area}: värskendamine ebaõnnestus",
     "pupilNotOnAccount": "Seda õpilast pole enam kontol. Vali õpilane uuesti.",
     "lastSync": "Viimane sünkroonimine: ${time}",
     "neverSynced": "Pole kunagi sünkroonitud",

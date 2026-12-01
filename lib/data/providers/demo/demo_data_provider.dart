@@ -62,7 +62,7 @@ class DemoDataProvider implements SchoolDataProvider {
   }) async {}
 
   @override
-  Future<void> loadSchoolData(
+  Future<Set<DataProviderCapability>> loadSchoolData(
     Ref ref, {
     required int studentId,
     DateTime? now,
@@ -116,6 +116,7 @@ class DemoDataProvider implements SchoolDataProvider {
     ref.read(bulletinsProvider.notifier).value = buildDemoBulletins(now);
     ref.read(gradeChangelogProvider.notifier).value = buildDemoChangelog(now);
     ref.read(attendanceChangelogProvider.notifier).value = [];
+    return const {};
   }
 
   @override

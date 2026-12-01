@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "Synkronisering mislykkedes",
+    "areaSyncFailed": "${area}: kunne ikke opdateres",
     "pupilNotOnAccount": "Denne elev er ikke længere på kontoen. Vælg eleven igen.",
     "lastSync": "Sidst synkroniseret: ${time}",
     "neverSynced": "Aldrig synkroniseret",

@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "同步失败",
+    "areaSyncFailed": "${area}：无法更新",
     "pupilNotOnAccount": "该学生已不在此账户中。请重新选择学生。",
     "lastSync": "上次同步：${time}",
     "neverSynced": "从未同步",

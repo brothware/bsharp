@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "Sinhronizacija nije uspjela",
+    "areaSyncFailed": "${area}: ažuriranje nije uspjelo",
     "pupilNotOnAccount": "Ovaj učenik više nije na računu. Ponovo odaberite učenika.",
     "lastSync": "Posljednja sinhronizacija: ${time}",
     "neverSynced": "Nikada sinhronizirano",

@@ -39,6 +39,7 @@ class FakeAppServer {
   final rejectedPupilIds = <String>{};
   int logins = 0;
   Object? timetableOverride;
+  final viewOverrides = <String, Object>{};
   bool rejectsPassword = false;
   int mailSignIns = 0;
   bool mailSignInFails = false;
@@ -207,6 +208,10 @@ class FakeAppServer {
   }
 
   Object _dataFor(String view, Map<String, dynamic> body) {
+    final override = viewOverrides[view];
+    if (override != null) {
+      return override;
+    }
     switch (view) {
       case 'marks':
         final termId = body['termId'] as String;

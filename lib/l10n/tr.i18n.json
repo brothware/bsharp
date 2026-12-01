@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "Senkronizasyon başarısız oldu",
+    "areaSyncFailed": "${area}: güncellenemedi",
     "pupilNotOnAccount": "Bu öğrenci artık hesapta değil. Öğrenciyi yeniden seçin.",
     "lastSync": "Son senkronizasyon: ${time}",
     "neverSynced": "Hiç senkronize edilmedi",

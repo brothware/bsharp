@@ -28,6 +28,7 @@ import 'package:bsharp/domain/attachment_uploader.dart';
 import 'package:bsharp/domain/change_detection.dart';
 import 'package:bsharp/domain/entities/outgoing_attachment.dart';
 import 'package:bsharp/domain/entities/poczta.dart';
+import 'package:bsharp/domain/entities/subject.dart';
 import 'package:bsharp/domain/entities/sync_action.dart';
 import 'package:bsharp/domain/entities/teacher.dart';
 import 'package:bsharp/domain/entities/term.dart';
@@ -257,11 +258,14 @@ class MobiregDataProvider implements SchoolDataProvider {
   }
 
   @override
-  Future<void> loadSchoolData(Ref ref, {required int studentId}) async {
+  Future<Set<DataProviderCapability>> loadSchoolData(
+    Ref ref, {
+    required int studentId,
+  }) async {
     const reprimandLimit = 100;
     final session = _activeSession(ref);
     if (session == null) {
-      return;
+      return const {};
     }
 
     final accountData = await _accountListing(
@@ -318,20 +322,24 @@ class MobiregDataProvider implements SchoolDataProvider {
         ? await view('announcements')
         : null;
     _enabledModules = enabledModules;
-    _MobiregViews(
-        pupilId: studentId,
-        account: accountData,
-        terms: terms,
-        subjects: subjects,
-        marksByTerm: marksByTerm,
-        timetable: timetable,
-        attendanceStats: attendanceStats,
-        tests: tests,
-        reprimands: reprimands,
-        announcements: announcements,
-      )
-      ..apply(ref)
-      ..save(MobiregViewCache(ref.read(syncCacheProvider)));
+    final views = _MobiregViews(
+      pupilId: studentId,
+      account: accountData,
+      terms: terms,
+      subjects: subjects,
+      marksByTerm: marksByTerm,
+      timetable: timetable,
+      attendanceStats: attendanceStats,
+      tests: tests,
+      reprimands: reprimands,
+      announcements: announcements,
+    );
+    final failedAreas = views.apply(ref);
+    views.save(
+      MobiregViewCache(ref.read(syncCacheProvider)),
+      failedAreas: failedAreas,
+    );
+    return failedAreas;
   }
 
   Future<Map<String, dynamic>> _accountListing(
@@ -414,7 +422,14 @@ class MobiregDataProvider implements SchoolDataProvider {
         DataProviderCapability.messages,
         DataProviderCapability.sendMessages,
       },
-      SyncOperation.schoolData => const {},
+      SyncOperation.schoolData => const {
+        DataProviderCapability.grades,
+        DataProviderCapability.schedule,
+        DataProviderCapability.attendance,
+        DataProviderCapability.tests,
+        DataProviderCapability.notes,
+        DataProviderCapability.bulletins,
+      },
     };
   }
 
@@ -658,7 +673,7 @@ class _MobiregViews {
   final Map<int, Object> marksByTerm;
   final Object? timetable;
   final Object? attendanceStats;
-  final Object tests;
+  final Object? tests;
   final Object? reprimands;
   final Object? announcements;
 
@@ -678,7 +693,7 @@ class _MobiregViews {
     }
     final modules = parseAccount(account).enabledModules;
     Object? storedFor(String module, String key) =>
-        _isModuleOn(modules, module) ? stored(key) : null;
+        _isModuleOn(modules, module) ? cache.load(key) : null;
     final terms = stored(_termsKey);
     return _MobiregViews(
       pupilId: pupilId,
@@ -687,11 +702,11 @@ class _MobiregViews {
       subjects: stored(_subjectsKey),
       marksByTerm: {
         for (final term in parseTerms(terms).where(_isSemester))
-          term.id: stored(_marksKey(term.id)),
+          term.id: ?cache.load(_marksKey(term.id)),
       },
-      timetable: _needsTimetable(modules) ? stored(_timetableKey) : null,
+      timetable: _needsTimetable(modules) ? cache.load(_timetableKey) : null,
       attendanceStats: storedFor(_attendancesModule, _attendanceStatsKey),
-      tests: stored(_testsKey),
+      tests: cache.load(_testsKey),
       reprimands: storedFor(_reprimandsModule, _reprimandsKey),
       announcements: storedFor(_announcementsModule, _announcementsKey),
     );
@@ -699,33 +714,80 @@ class _MobiregViews {
 
   static String _marksKey(int termId) => 'marks_$termId';
 
-  void save(MobiregViewCache cache) {
+  void save(
+    MobiregViewCache cache, {
+    required Set<DataProviderCapability> failedAreas,
+  }) {
     cache
       ..save(_usersKey, account)
       ..save(_pupilKey, pupilId)
       ..save(_termsKey, terms)
-      ..save(_subjectsKey, subjects)
-      ..save(_testsKey, tests);
-    final optionalViews = {
-      _timetableKey: timetable,
-      _attendanceStatsKey: attendanceStats,
-      _reprimandsKey: reprimands,
-      _announcementsKey: announcements,
+      ..save(_subjectsKey, subjects);
+    final areaViews = <String, (DataProviderCapability, Object?)>{
+      _timetableKey: (DataProviderCapability.schedule, timetable),
+      _attendanceStatsKey: (DataProviderCapability.attendance, attendanceStats),
+      _testsKey: (DataProviderCapability.tests, tests),
+      _reprimandsKey: (DataProviderCapability.notes, reprimands),
+      _announcementsKey: (DataProviderCapability.bulletins, announcements),
+      for (final MapEntry(:key, :value) in marksByTerm.entries)
+        _marksKey(key): (DataProviderCapability.grades, value),
     };
-    for (final MapEntry(:key, :value) in optionalViews.entries) {
-      if (value != null) {
-        cache.save(key, value);
+    for (final MapEntry(:key, value: (area, view)) in areaViews.entries) {
+      if (view != null && !failedAreas.contains(area)) {
+        cache.save(key, view);
       }
-    }
-    for (final MapEntry(:key, :value) in marksByTerm.entries) {
-      cache.save(_marksKey(key), value);
     }
   }
 
-  void apply(Ref ref) {
+  Set<DataProviderCapability> apply(Ref ref) {
     final students = parseAccount(account).students;
     final parsedTerms = parseTerms(terms);
     final parsedSubjects = parseSubjects(subjects);
+    ref.read(studentsProvider.notifier).value = students;
+    ref.read(termsProvider.notifier).value = parsedTerms;
+    ref.read(subjectsProvider.notifier).value = parsedSubjects;
+
+    final failedAreas = <DataProviderCapability>{};
+    void applyArea(DataProviderCapability area, void Function() parseAndStore) {
+      try {
+        parseAndStore();
+      } on FormatException catch (error, stackTrace) {
+        debugPrint(
+          'CRITICAL MobiregDataProvider: ${area.name} not synced, '
+          'keeping its previous data: $error\n$stackTrace',
+        );
+        failedAreas.add(area);
+      }
+    }
+
+    applyArea(DataProviderCapability.grades, () => _applyMarks(ref));
+    applyArea(
+      DataProviderCapability.schedule,
+      () => _applyTimetable(ref, parsedSubjects),
+    );
+    applyArea(DataProviderCapability.attendance, () => _applyAttendance(ref));
+    applyArea(DataProviderCapability.tests, () {
+      final testsView = tests;
+      ref.read(testsProvider.notifier).value = testsView == null
+          ? const []
+          : parseTestItems(testsView);
+    });
+    applyArea(DataProviderCapability.notes, () {
+      final reprimandsView = reprimands;
+      ref.read(reprimandsProvider.notifier).value = reprimandsView == null
+          ? const []
+          : parseReprimandItems(reprimandsView);
+    });
+    applyArea(DataProviderCapability.bulletins, () {
+      final announcementsView = announcements;
+      ref.read(bulletinsProvider.notifier).value = announcementsView == null
+          ? const []
+          : parseAnnouncements(announcementsView);
+    });
+    return failedAreas;
+  }
+
+  void _applyMarks(Ref ref) {
     final marks = [
       for (final MapEntry(:key, :value) in marksByTerm.entries)
         parseMarks(value, termId: key),
@@ -734,6 +796,13 @@ class _MobiregViews {
       for (final termMarks in marks)
         for (final teacher in termMarks.teachers) teacher.id: teacher,
     };
+    ref.read(teachersProvider.notifier).value = teachers.values.toList();
+    ref.read(resolvedGradesProvider.notifier).value = [
+      for (final termMarks in marks) ...termMarks.grades,
+    ];
+  }
+
+  void _applyTimetable(Ref ref, List<Subject> parsedSubjects) {
     final timetableView = timetable;
     final events =
         timetableView != null && _isModuleOn(enabledModules, _timetableModule)
@@ -746,6 +815,11 @@ class _MobiregViews {
             ),
           )
         : null;
+    ref.read(resolvedEventsProvider.notifier).value = events ?? const [];
+  }
+
+  void _applyAttendance(Ref ref) {
+    final timetableView = timetable;
     final attendanceStatsView = attendanceStats;
     final attendance = timetableView != null && attendanceStatsView != null
         ? parseAttendance(
@@ -753,31 +827,10 @@ class _MobiregViews {
             attendanceStats: attendanceStatsView,
           )
         : null;
-    final parsedTests = parseTestItems(tests);
-    final reprimandsView = reprimands;
-    final parsedReprimands = reprimandsView == null
-        ? null
-        : parseReprimandItems(reprimandsView);
-    final announcementsView = announcements;
-    final bulletins = announcementsView == null
-        ? null
-        : parseAnnouncements(announcementsView);
-
-    ref.read(studentsProvider.notifier).value = students;
-    ref.read(termsProvider.notifier).value = parsedTerms;
-    ref.read(subjectsProvider.notifier).value = parsedSubjects;
-    ref.read(teachersProvider.notifier).value = teachers.values.toList();
-    ref.read(resolvedGradesProvider.notifier).value = [
-      for (final termMarks in marks) ...termMarks.grades,
-    ];
-    ref.read(resolvedEventsProvider.notifier).value = events ?? const [];
     ref.read(attendancesProvider.notifier).value =
         attendance?.attendances ?? const [];
     ref.read(attendanceTypesProvider.notifier).value =
         attendance?.types ?? const [];
-    ref.read(testsProvider.notifier).value = parsedTests;
-    ref.read(reprimandsProvider.notifier).value = parsedReprimands ?? const [];
-    ref.read(bulletinsProvider.notifier).value = bulletins ?? const [];
   }
 }
 

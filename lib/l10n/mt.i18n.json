@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "Is-sinkronizzazzjoni falliet",
+    "areaSyncFailed": "${area}: l-aġġornament falla",
     "pupilNotOnAccount": "Dan l-istudent m'għadux fuq il-kont. Agħżel l-istudent mill-ġdid.",
     "lastSync": "L-aħħar sinkronizzata: ${time}",
     "neverSynced": "Qatt ma ġiet sinkronizzata",

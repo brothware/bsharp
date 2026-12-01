@@ -97,7 +97,10 @@ abstract class SchoolDataProvider {
     required String password,
   });
 
-  Future<void> loadSchoolData(Ref ref, {required int studentId});
+  Future<Set<DataProviderCapability>> loadSchoolData(
+    Ref ref, {
+    required int studentId,
+  });
 
   /// Restores state this provider cached earlier, returning whether anything
   /// was restored. A provider that regenerates its data every load caches

@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "Falha na sincronização",
+    "areaSyncFailed": "${area}: não foi possível atualizar",
     "pupilNotOnAccount": "Este aluno já não está na conta. Escolha o aluno novamente.",
     "lastSync": "Última sincronização: ${time}",
     "neverSynced": "Nunca sincronizado",

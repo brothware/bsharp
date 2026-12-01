@@ -123,7 +123,7 @@ class _SlowSchoolFailureProvider extends DemoDataProvider {
   }) async {}
 
   @override
-  Future<void> loadSchoolData(
+  Future<Set<DataProviderCapability>> loadSchoolData(
     Ref ref, {
     required int studentId,
     DateTime? now,
@@ -142,11 +142,11 @@ class _SlowSchoolFailureProvider extends DemoDataProvider {
 
 class _NoSchoolDataProvider extends DemoDataProvider {
   @override
-  Future<void> loadSchoolData(
+  Future<Set<DataProviderCapability>> loadSchoolData(
     Ref ref, {
     required int studentId,
     DateTime? now,
-  }) async {}
+  }) async => const {};
 }
 
 class _UnloadedMailProvider extends DemoDataProvider {
@@ -306,6 +306,47 @@ void main() {
     setUp(() {
       SharedPreferences.setMockInitialValues({});
       server = FakeAppServer.fromFixtures();
+    });
+
+    test('an unreadable view completes the sync with its area stale', () async {
+      server.viewOverrides['reprimands'] = <String, dynamic>{
+        'items': [
+          <String, dynamic>{'id': 1},
+        ],
+      };
+      final container = await _mobiregContainer(
+        server: server,
+        account: _account,
+      );
+
+      await container.read(syncStatusProvider.notifier).sync();
+
+      final health = container.read(syncHealthProvider);
+      expect(container.read(syncStatusProvider), SyncStatus.completed);
+      expect(container.read(lastSyncTimeProvider), isNotNull);
+      expect(health.isStale(DataProviderCapability.notes), isTrue);
+      expect(health.isStale(DataProviderCapability.grades), isFalse);
+      expect(health.lastSyncedAt[DataProviderCapability.grades], isNotNull);
+    });
+
+    test('a later clean sync clears the stale area', () async {
+      server.viewOverrides['reprimands'] = <String, dynamic>{};
+      final container = await _mobiregContainer(
+        server: server,
+        account: _account,
+      );
+      final notifier = container.read(syncStatusProvider.notifier);
+      await notifier.sync();
+      server.viewOverrides.clear();
+
+      await notifier.sync();
+
+      expect(
+        container
+            .read(syncHealthProvider)
+            .isStale(DataProviderCapability.notes),
+        isFalse,
+      );
     });
 
     test('a password-less account fails without saving a snapshot', () async {

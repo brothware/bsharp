@@ -108,9 +108,15 @@ class SyncStatusNotifier extends Notifier<SyncStatus> {
           password: creds.password,
         );
 
-        await provider.loadSchoolData(ref, studentId: studentId);
+        _recordSchoolData(
+          provider,
+          await provider.loadSchoolData(ref, studentId: studentId),
+        );
       } else {
-        await provider.loadSchoolData(ref, studentId: 1);
+        _recordSchoolData(
+          provider,
+          await provider.loadSchoolData(ref, studentId: 1),
+        );
       }
       await _loadMail(provider, () => provider.loadMessages(ref));
 
@@ -308,6 +314,24 @@ class SyncStatusNotifier extends Notifier<SyncStatus> {
       return null;
     }
     return '${selection.accountId}_${selection.studentId}';
+  }
+
+  void _recordSchoolData(
+    SchoolDataProvider provider,
+    Set<DataProviderCapability> failedAreas,
+  ) {
+    _recordSynced(
+      provider.areasCovered(SyncOperation.schoolData).difference(failedAreas),
+    );
+    if (failedAreas.isEmpty) {
+      return;
+    }
+    ref
+        .read(syncHealthProvider.notifier)
+        .markStale(
+          failedAreas,
+          knownSyncedAt: _persistedSyncTimes(failedAreas),
+        );
   }
 
   void _recordSynced(Set<DataProviderCapability> areas) {

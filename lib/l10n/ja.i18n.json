@@ -78,6 +78,7 @@
   },
   "dashboard": {
     "syncFailed": "同期に失敗しました",
+    "areaSyncFailed": "${area}：更新できませんでした",
     "pupilNotOnAccount": "この生徒はアカウントに存在しなくなりました。生徒をもう一度選択してください。",
     "lastSync": "最終同期: ${time}",
     "neverSynced": "未同期",

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bsharp/app/account_providers.dart';
 import 'package:bsharp/app/data_provider_registry.dart';
 import 'package:bsharp/app/reauth_provider.dart';
+import 'package:bsharp/app/sync_health_provider.dart';
 import 'package:bsharp/app/sync_provider.dart';
 import 'package:bsharp/domain/school_data_provider.dart';
 import 'package:bsharp/l10n/strings.g.dart';
@@ -36,7 +37,22 @@ class DashboardScreen extends ConsumerWidget {
           if (ref.watch(missingPupilProvider))
             const SliverToBoxAdapter(child: _MissingPupilBanner())
           else if (syncStatus == SyncStatus.failed && lastSync == null)
-            SliverToBoxAdapter(child: _SyncFailedBanner(ref: ref)),
+            SliverToBoxAdapter(
+              child: _SyncProblemBanner(
+                message: t.dashboard.syncFailed,
+                ref: ref,
+              ),
+            )
+          else
+            for (final areaName in _failedAreaNames(
+              ref.watch(syncHealthProvider),
+            ))
+              SliverToBoxAdapter(
+                child: _SyncProblemBanner(
+                  message: t.dashboard.areaSyncFailed(area: areaName),
+                  ref: ref,
+                ),
+              ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             sliver: SliverToBoxAdapter(
@@ -107,9 +123,33 @@ class DashboardScreen extends ConsumerWidget {
   }
 }
 
-class _SyncFailedBanner extends StatelessWidget {
-  const _SyncFailedBanner({required this.ref});
+Iterable<String> _failedAreaNames(SyncHealth health) {
+  return DataProviderCapability.values
+      .where(health.isStale)
+      .map(_areaName)
+      .nonNulls;
+}
 
+String? _areaName(DataProviderCapability area) {
+  return switch (area) {
+    DataProviderCapability.grades => t.nav.grades,
+    DataProviderCapability.schedule => t.nav.schedule,
+    DataProviderCapability.attendance => t.nav.attendance,
+    DataProviderCapability.messages => t.nav.messages,
+    DataProviderCapability.homework => t.nav.homework,
+    DataProviderCapability.tests => t.nav.tests,
+    DataProviderCapability.notes => t.nav.notes,
+    DataProviderCapability.bulletins => t.nav.bulletins,
+    DataProviderCapability.changelog => t.nav.changelog,
+    DataProviderCapability.sendMessages ||
+    DataProviderCapability.pushNotifications => null,
+  };
+}
+
+class _SyncProblemBanner extends StatelessWidget {
+  const _SyncProblemBanner({required this.message, required this.ref});
+
+  final String message;
   final WidgetRef ref;
 
   @override
@@ -128,7 +168,7 @@ class _SyncFailedBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              t.dashboard.syncFailed,
+              message,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onErrorContainer,
               ),
