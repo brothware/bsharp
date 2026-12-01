@@ -96,12 +96,15 @@ void main() {
       ),
     );
     expect(
-      logo.width! * WearLaunchScreen.artworkFraction,
-      moreOrLessEquals(WearLaunchScreen.iconSizeDp),
+      logo.width,
+      48,
       reason:
-          'the native splash shows the artwork at 48dp, and the Flutter '
-          'screen after it has to show the same icon at the same size',
+          'the native splash shows the round launcher icon at 48dp, and '
+          'the Flutter screen after it has to show the same icon at the '
+          'same size',
     );
+    expect(logo.height, 48);
+    expect((logo.image as AssetImage).assetName, 'assets/wear_launch_icon.png');
   });
 
   testWidgets('shows a failed account load and lets it be retried', (

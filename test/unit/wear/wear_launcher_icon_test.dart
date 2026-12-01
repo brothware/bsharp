@@ -29,4 +29,22 @@ void main() {
 
     expect(missing, isEmpty);
   });
+
+  test('the splash shows the launcher icon itself, not other artwork '
+      '(WO-V15)', () {
+    final styles = File('$_wearRes/values/styles.xml').readAsStringSync();
+    final splashIcon = RegExp(
+      r'windowSplashScreenAnimatedIcon">@drawable/(\w+)<',
+    ).firstMatch(styles);
+
+    expect(splashIcon, isNotNull, reason: 'no splash icon in styles.xml');
+    final drawable = File(
+      '$_wearRes/drawable/${splashIcon!.group(1)}.xml',
+    ).readAsStringSync();
+    expect(drawable, contains('android:drawable="@mipmap/ic_launcher"'));
+    expect(
+      File('$_wearRes/drawable-nodpi/splash_icon.png').existsSync(),
+      isFalse,
+    );
+  });
 }
