@@ -128,7 +128,7 @@ it probably marks the announcement read).
 | `attendance-stats` | - | object: `records[{d, sid, ab, ca, tn}]` (date, subject id, symbol, counts-as, type name), `subjects{<id>: name}`, `terms[...]` |
 | `justification-events` | `dateFrom`, `dateTo` | `data.data{<date>: {<eventId>: {ab, st, end, sub, js, attendance_type}}}` |
 | `tests` | - | object: `count`, `items[{id, subjectName, dateTime, addedTime, title, description, teacherId}]`, `teachers{...}` |
-| `reprimands` | `limit` (app sends 100) | object: `count`, `items[...]` |
+| `reprimands` | `limit` (app sends 100) | object: `count`, `items[{id, type, teacherName, teacherLogin, date, content}]`; `type` 1 = praise (Pochwała), 2 = remark (Uwaga) |
 | `announcements` | - | `data.data[{id, title, content (HTML), author, login, dateTime, read, type, kind, valid, pollOpen, answers, userAnswer, declined, pending}]`, `count`, `unreadCount`, `pendingCount` |
 | `announcements-pending` | - | `data.data[]`, `pendingCount` |
 | `announcement` | `id` | announcement detail |

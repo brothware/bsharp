@@ -5,7 +5,6 @@ import '../../../fixtures/mobireg/fixtures.dart';
 
 const _praiseType = 1;
 const _remarkType = 2;
-const _reprimandKind = 1;
 
 void main() {
   group('parseTestItems', () {
@@ -53,28 +52,28 @@ void main() {
 
       expect(reprimands.single.date, '2026-10-01');
       expect(reprimands.single.teacherName, 'Agnieszka Nowak');
-      expect(reprimands.single.content, 'Wzorowe zachowanie na koncercie');
+      expect(reprimands.single.content, 'Rozmawia podczas lekcji');
     });
 
-    test('maps a praise to the type the notes screen shows as praise', () {
+    test('keeps type 2 as the remark the official app labels Uwaga', () {
       final reprimands = parseReprimandItems(loadMobiregFixture('reprimands'));
 
-      expect(reprimands.single.type, _praiseType);
+      expect(reprimands.single.type, _remarkType);
     });
 
-    test('maps a reprimand to the type the notes screen shows as remark', () {
+    test('keeps type 1 as praise', () {
       final reprimands = parseReprimandItems({
         'items': [
           {
             'id': 1,
-            'kind': _reprimandKind,
-            'getDate': '2026-10-02',
-            'content': 'Spóźnienie',
+            'type': _praiseType,
+            'date': '2026-10-02',
+            'content': 'Wzorowe zachowanie na koncercie',
           },
         ],
       });
 
-      expect(reprimands.single.type, _remarkType);
+      expect(reprimands.single.type, _praiseType);
     });
   });
 

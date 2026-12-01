@@ -3,7 +3,6 @@ import 'package:bsharp/data/services/mobireg_translations.dart';
 import 'package:bsharp/domain/entities/portal.dart';
 
 const _dateLength = 10;
-const _praiseKind = 2;
 const _praiseType = 1;
 const _remarkType = 2;
 
@@ -27,12 +26,10 @@ List<PortalReprimand> parseReprimandItems(Object data) {
   return objectsOf(_field(data, 'items', view), view).map((json) {
     return PortalReprimand(
       id: intField(json, 'id', view),
-      date: _datePart(stringField(json, 'getDate', view), view),
+      date: _datePart(stringField(json, 'date', view), view),
       teacherName: optionalStringField(json, 'teacherName') ?? '',
       content: stringField(json, 'content', view),
-      type: intField(json, 'kind', view) == _praiseKind
-          ? _praiseType
-          : _remarkType,
+      type: _reprimandType(intField(json, 'type', view), view),
     );
   }).toList();
 }
@@ -52,6 +49,13 @@ List<PortalBulletin> parseAnnouncements(Object data) {
       isRead: json['read'] != null,
     );
   }).toList();
+}
+
+int _reprimandType(int type, String view) {
+  if (type != _praiseType && type != _remarkType) {
+    throw FormatException('View $view: unknown type', type);
+  }
+  return type;
 }
 
 Object? _field(Object data, String key, String view) {
