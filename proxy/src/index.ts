@@ -3,7 +3,7 @@ const ALLOWED_ORIGINS = [
 ];
 
 const AUTH_USER_AGENT = 'Dart/3.13 (dart:io)';
-const APP_USER_AGENT = 'MobiReg/3.1.3 (296c220)';
+const APP_USER_AGENT = 'MobiReg/3.1.7 (6f4e7b8)';
 const FORWARDED_HEADERS = ['content-type', 'accept'];
 const ALLOWED_METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'];
 

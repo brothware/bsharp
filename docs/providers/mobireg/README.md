@@ -64,7 +64,7 @@ state behind, and a payload that does not match the documented shape raises a
 ```bash
 SCHOOL="your-school-slug"
 BASE="https://mobireg.pl/${SCHOOL}/modules/api"
-AGENT='MobiReg/3.1.3 (296c220)'
+AGENT='MobiReg/3.1.7 (6f4e7b8)'
 
 # Log in with the PLAINTEXT password; the JWT lives 30 days
 JWT=$(curl -s "${BASE}/auth.php" -H 'Content-Type: application/json' \

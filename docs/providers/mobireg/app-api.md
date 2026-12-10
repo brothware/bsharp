@@ -9,6 +9,10 @@ sources that agree with each other:
 - **Static decompile** of its `libapp.so` (Dart 3.13.2, package `rodzic`) with
   Blutter. References like `app_api.dart` point into that decompile.
 
+On 2026-12-10, 3.1.7 (versionCode 116) carried the literal user agent
+`MobiReg/3.1.7 (6f4e7b8)`, which BSharp sends now. Its endpoint strings match
+the tables below.
+
 ## Why this matters
 
 Since early October 2026 every data request to the mobile-sync endpoint
