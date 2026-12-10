@@ -1,4 +1,5 @@
 import 'package:bsharp/app/providers/messages_providers.dart';
+import 'package:bsharp/data/providers/mobireg/parsers/json_fields.dart';
 import 'package:bsharp/data/services/mobireg_translations.dart';
 import 'package:bsharp/domain/entities/poczta.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,47 +11,53 @@ List<PocztaMessage> parsePocztaMessages(List<dynamic> data, String folder) {
     final recipients = item['recipients'];
     return PocztaMessage(
       id: _idOf(item, view),
-      title: item['subject'] as String? ?? '',
+      title: nullableStringField(item, 'subject', view) ?? '',
       senderName: author is Map<String, dynamic>
-          ? author['name'] as String? ?? ''
+          ? nullableStringField(author, 'name', view) ?? ''
           : '',
       sender: author is Map<String, dynamic> && author['id'] != null
-          ? _receiverOf(author)
+          ? _receiverOf(author, view)
           : null,
       sendTime: _dateOf(item, view),
-      preview: item['content'] as String?,
+      preview: nullableStringField(item, 'content', view),
       isRead: item['read_at'] != null,
       isStarred: item['stared'] == true,
       recipients: recipients == null
           ? const []
-          : _objectsOf(recipients as Object, view).map(_recipientOf).toList(),
+          : _objectsOf(
+              recipients as Object,
+              view,
+            ).map((json) => _recipientOf(json, view)).toList(),
     );
   }).toList();
 }
 
 PocztaMessageDetail parsePocztaMessageDetail(Map<String, dynamic> item) {
   const view = 'poczta read';
-  final content = item['content'];
-  if (content != null && content is! String) {
-    throw FormatException('View $view: "content" is not text', item['id']);
-  }
   final files = item['files'];
   return PocztaMessageDetail(
-    content: content as String?,
+    content: nullableStringField(item, 'content', view),
     files: files == null
         ? null
-        : _objectsOf(files as Object, view).map(_attachmentOf).toList(),
+        : _objectsOf(
+            files as Object,
+            view,
+          ).map((json) => _attachmentOf(json, view)).toList(),
   );
 }
 
 List<PocztaReceiver> parsePocztaReceivers(List<dynamic> data) {
-  return _objectsOf(data, 'poczta receivers/search').map(_receiverOf).toList();
+  const view = 'poczta receivers/search';
+  return _objectsOf(
+    data,
+    view,
+  ).map((json) => _receiverOf(json, view)).toList();
 }
 
-PocztaReceiver _receiverOf(Map<String, dynamic> json) {
+PocztaReceiver _receiverOf(Map<String, dynamic> json, String view) {
   return PocztaReceiver(
     id: _receiverIdOf(json['id']),
-    name: json['name'] as String? ?? '',
+    name: nullableStringField(json, 'name', view) ?? '',
     role: _roleOf(json['role']),
   );
 }
@@ -69,10 +76,10 @@ String _receiverIdOf(Object? id) {
   return raw.startsWith(userPrefix) ? raw : '$userPrefix$raw';
 }
 
-PocztaAttachment _attachmentOf(Map<String, dynamic> json) {
+PocztaAttachment _attachmentOf(Map<String, dynamic> json, String view) {
   return PocztaAttachment(
-    name: json['name'] as String? ?? '',
-    url: json['url'] as String? ?? '',
+    name: nullableStringField(json, 'name', view) ?? '',
+    url: nullableStringField(json, 'url', view) ?? '',
     size: int.tryParse('${json['size'] ?? ''}'),
   );
 }
@@ -109,10 +116,10 @@ DateTime _dateOf(Map<String, dynamic> item, String view) {
   return parsed;
 }
 
-PocztaRecipient _recipientOf(Map<String, dynamic> json) {
-  final readAt = json['read_at'] as String?;
+PocztaRecipient _recipientOf(Map<String, dynamic> json, String view) {
+  final readAt = nullableStringField(json, 'read_at', view);
   return PocztaRecipient(
-    name: json['name'] as String? ?? '',
+    name: nullableStringField(json, 'name', view) ?? '',
     role: _roleOf(json['roleName']),
     readAt: readAt != null ? DateTime.tryParse(readAt) : null,
   );

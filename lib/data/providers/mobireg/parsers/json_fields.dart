@@ -29,6 +29,14 @@ String stringField(Map<String, dynamic> json, String key, String view) {
       ));
 }
 
+String? nullableStringField(
+  Map<String, dynamic> json,
+  String key,
+  String view,
+) {
+  return json[key] == null ? null : stringField(json, key, view);
+}
+
 String? optionalStringField(Map<String, dynamic> json, String key) {
   final value = _textOf(json[key]);
   return value != null && value.isNotEmpty ? value : null;

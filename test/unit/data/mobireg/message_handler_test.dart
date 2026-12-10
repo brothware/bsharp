@@ -81,9 +81,71 @@ void main() {
       );
     });
 
+    test('reads text fields sent as numbers as text', () {
+      final message = parsePocztaMessages([
+        {
+          ..._message(),
+          'subject': 2026,
+          'content': 17,
+          'author': {'name': 5},
+          'recipients': [
+            {'name': 6, 'read_at': null},
+          ],
+        },
+      ], _folder).single;
+
+      expect(message.title, '2026');
+      expect(message.preview, '17');
+      expect(message.senderName, '5');
+      expect(message.recipients.single.name, '6');
+    });
+
+    test('a subject that is not text is a FormatException', () {
+      expect(
+        () => parsePocztaMessages([
+          {
+            ..._message(),
+            'subject': {'text': 'Wycieczka'},
+          },
+        ], _folder),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => '${e.source}',
+            'source',
+            isNot(contains('Wycieczka')),
+          ),
+        ),
+      );
+    });
+
     test('an unreadable date is a FormatException', () {
       expect(
         () => parsePocztaMessages([_message(date: 'jutro')], _folder),
+        throwsFormatException,
+      );
+    });
+  });
+
+  group('parsePocztaMessageDetail', () {
+    test('reads a body and attachment name sent as numbers as text', () {
+      final detail = parsePocztaMessageDetail({
+        'id': _messageId,
+        'content': 17,
+        'files': [
+          {'name': 2026, 'url': 'https://example.com/f', 'size': 10},
+        ],
+      });
+
+      expect(detail.content, '17');
+      expect(detail.files!.single.name, '2026');
+    });
+
+    test('a body that is not text is a FormatException', () {
+      expect(
+        () => parsePocztaMessageDetail({
+          'id': _messageId,
+          'content': ['x'],
+        }),
         throwsFormatException,
       );
     });

@@ -47,6 +47,19 @@ void main() {
       expect(optionalStringField(typed, 'points'), '17');
     });
 
+    test('a nullable text field keeps empty text and reads numbers', () {
+      expect(nullableStringField(typed, 'empty', 'mail'), '');
+      expect(nullableStringField(typed, 'points', 'mail'), '17');
+      expect(nullableStringField(typed, 'missing', 'mail'), isNull);
+    });
+
+    test('a nullable text field rejects other types', () {
+      expect(
+        () => nullableStringField(typed, 'flag', 'mail'),
+        throwsFormatException,
+      );
+    });
+
     test('an optional text field is absent when missing or empty', () {
       expect(optionalStringField(typed, 'missing'), isNull);
       expect(optionalStringField(typed, 'empty'), isNull);
