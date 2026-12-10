@@ -9,6 +9,7 @@ import 'package:bsharp/presentation/tests/screens/tests_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -38,16 +39,19 @@ void main() {
     });
 
     testWidgets('shows homework items', (tester) async {
+      final tomorrow = DateFormat(
+        'yyyy-MM-dd',
+      ).format(DateTime.now().add(const Duration(days: 1)));
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             homeworksProvider.overrideWithBuild(
               (ref, _) => [
-                const PortalHomework(
+                PortalHomework(
                   id: 1,
                   subjectName: 'Math',
                   date: '2026-02-20',
-                  dueDate: '2026-12-01',
+                  dueDate: tomorrow,
                   content: 'Exercise 5',
                 ),
               ],
