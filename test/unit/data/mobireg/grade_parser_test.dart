@@ -78,6 +78,41 @@ void main() {
       expect(parsed.grades.single.countsToAverage, isFalse);
     });
 
+    test('keeps a points mark sent as a number out of the average', () {
+      final parsed = parseMarks({
+        'subjects': <Object>[],
+        'grades': [
+          {
+            'id': 91981,
+            'subjectId': 336,
+            'kindLabel': 'Przesłuchanie semestralne',
+            'value': 17,
+            'date': '2026-12-08',
+          },
+        ],
+        'teachers': <Object>[],
+      }, termId: 4);
+
+      final points = parsed.grades.single;
+      expect(points.displayValue, '17');
+      expect(points.effectiveValue, isNull);
+      expect(points.countsToAverage, isFalse);
+    });
+
+    test('a grade value that is neither text nor number is a '
+        'FormatException', () {
+      expect(
+        () => parseMarks({
+          'subjects': <Object>[],
+          'grades': [
+            {'id': 1, 'subjectId': 1, 'value': null, 'date': '2026-10-01'},
+          ],
+          'teachers': <Object>[],
+        }, termId: 4),
+        throwsFormatException,
+      );
+    });
+
     test('an empty term yields no grades', () {
       final parsed = parseMarks(loadMobiregFixture('marks_empty'), termId: 7);
 
