@@ -41,5 +41,21 @@ void main() {
 
       expect(ok, isTrue);
     });
+
+    test('unregister-fcm accepts a fake token', () async {
+      final provider = MobiregDataProvider(
+        clientFactory: _MockServerClients.new,
+        sessions: AppApiSessionRegistry(),
+      );
+
+      final ok = await provider.unregisterPushToken(
+        school: _school,
+        login: _mockLogin,
+        password: _mockPassword,
+        token: 'test-fcm-token-dart-${DateTime.now().millisecondsSinceEpoch}',
+      );
+
+      expect(ok, isTrue);
+    });
   });
 }

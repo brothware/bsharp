@@ -162,5 +162,12 @@ abstract class SchoolDataProvider {
     required String token,
   });
 
+  Future<bool> unregisterPushToken({
+    required String school,
+    required String login,
+    required String password,
+    required String token,
+  });
+
   LocalFcmNotification? parseFcmMessage(RemoteMessage message) => null;
 }

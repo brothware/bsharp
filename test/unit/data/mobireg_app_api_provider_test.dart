@@ -482,6 +482,22 @@ void main() {
     expect(body.keys.toList(), ['view', 'format', 'token', 'JWTToken']);
   });
 
+  test('unregisterPushToken sends unregister-fcm without a pupil', () async {
+    final ok = await provider.unregisterPushToken(
+      school: 'sp1',
+      login: 'p',
+      password: 's',
+      token: 'fcm-123',
+    );
+
+    expect(ok, isTrue);
+    final body = server.lastBodyFor('unregister-fcm');
+    expect(body.containsKey('pupilId'), isFalse);
+    expect(body['token'], 'fcm-123');
+    expect(body['JWTToken'], server.issuedToken);
+    expect(body.keys.toList(), ['view', 'format', 'token', 'JWTToken']);
+  });
+
   group('a view that cannot be read', () {
     const unreadable = <String, dynamic>{
       'items': [

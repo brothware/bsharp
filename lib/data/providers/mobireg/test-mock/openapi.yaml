@@ -49,7 +49,8 @@ paths:
       description: >-
         Views served by the mock are users, terms, subjects, marks,
         timetable-events, attendance-stats, tests, reprimands, announcements,
-        notif-settings and register-fcm. Any other view answers errno 103.
+        notif-settings, register-fcm and unregister-fcm. Any other view
+        answers errno 103.
       parameters:
         - $ref: "#/components/parameters/school"
       requestBody:

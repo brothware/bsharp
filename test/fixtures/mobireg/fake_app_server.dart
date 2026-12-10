@@ -196,7 +196,12 @@ class FakeAppServer {
   }
 
   bool _isPupilRejected(String view, Map<String, dynamic> body) {
-    const accountViews = {'users', 'register-fcm', 'notif-settings'};
+    const accountViews = {
+      'users',
+      'register-fcm',
+      'unregister-fcm',
+      'notif-settings',
+    };
     if (accountViews.contains(view)) {
       return false;
     }
@@ -229,7 +234,7 @@ class FakeAppServer {
         return loadMobiregFixture('attendance_stats');
       case 'users':
         return users;
-      case 'register-fcm':
+      case 'register-fcm' || 'unregister-fcm':
         return {'success': true};
       default:
         return loadMobiregFixture(view);

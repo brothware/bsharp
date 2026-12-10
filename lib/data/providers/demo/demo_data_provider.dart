@@ -229,6 +229,14 @@ class DemoDataProvider implements SchoolDataProvider {
     required String token,
   }) async => false;
 
+  @override
+  Future<bool> unregisterPushToken({
+    required String school,
+    required String login,
+    required String password,
+    required String token,
+  }) async => false;
+
   List<Teacher> _buildTeachers() => const [
     Teacher(
       id: 1,

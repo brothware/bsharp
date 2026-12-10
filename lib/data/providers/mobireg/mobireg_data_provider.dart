@@ -219,18 +219,47 @@ class MobiregDataProvider implements SchoolDataProvider {
     required String login,
     required String password,
     required String token,
+  }) {
+    return _sendPushToken(
+      'register-fcm',
+      school: school,
+      login: login,
+      password: password,
+      token: token,
+    );
+  }
+
+  @override
+  Future<bool> unregisterPushToken({
+    required String school,
+    required String login,
+    required String password,
+    required String token,
+  }) {
+    return _sendPushToken(
+      'unregister-fcm',
+      school: school,
+      login: login,
+      password: password,
+      token: token,
+    );
+  }
+
+  Future<bool> _sendPushToken(
+    String view, {
+    required String school,
+    required String login,
+    required String password,
+    required String token,
   }) async {
     final session = _sessionFor(
       school: school,
       login: login,
       password: password,
     );
-    final result = await session.getView(
-      'register-fcm',
-      params: {'token': token},
-    );
+    final result = await session.getView(view, params: {'token': token});
     if (result case Failure(:final failure)) {
-      debugPrint('MobiregDataProvider: register-fcm failed: $failure');
+      debugPrint('MobiregDataProvider: $view failed: $failure');
       return false;
     }
     return true;
