@@ -11,6 +11,12 @@ part 'account_providers.g.dart';
 AccountStorage accountStorage(Ref ref) => AccountStorage();
 
 @Riverpod(keepAlive: true)
+FcmTokenManager fcmTokenManager(Ref ref) => FcmTokenManager(
+  accountStorage: ref.watch(accountStorageProvider),
+  prefs: ref.watch(sharedPreferencesProvider),
+);
+
+@Riverpod(keepAlive: true)
 class ProviderAccounts extends _$ProviderAccounts {
   @override
   Future<List<ProviderAccount>> build() async {
@@ -38,6 +44,14 @@ class ProviderAccounts extends _$ProviderAccounts {
     final selection = await storage.getActiveSelection();
     final wasActive = selection?.accountId == accountId;
 
+    final removed = (await storage.getAccounts())
+        .where((account) => account.id == accountId)
+        .firstOrNull;
+    if (removed != null) {
+      await ref
+          .read(fcmTokenManagerProvider)
+          .unregisterTokenForAccount(removed);
+    }
     await storage.removeAccount(accountId);
     final remaining = await storage.getAccounts();
     state = AsyncData(remaining);
@@ -72,13 +86,7 @@ class ProviderAccounts extends _$ProviderAccounts {
 
   Future<void> _registerFcmToken() async {
     if (!isPushSupported) return;
-    final prefs = ref.read(sharedPreferencesProvider);
-    final storage = ref.read(accountStorageProvider);
-    final tokenManager = FcmTokenManager(
-      accountStorage: storage,
-      prefs: prefs,
-    );
-    await tokenManager.registerTokenForAllAccounts();
+    await ref.read(fcmTokenManagerProvider).registerTokenForAllAccounts();
   }
 }
 

@@ -83,6 +83,27 @@ class FcmTokenManager {
     await _uploadTokenForAccount(account: account, token: token);
   }
 
+  Future<bool> unregisterTokenForAccount(ProviderAccount account) async {
+    if (!isPushSupported) {
+      return true;
+    }
+    final token = await _fetchToken();
+    if (token == null) {
+      debugPrint('FcmTokenManager: no FCM token to unregister');
+      return true;
+    }
+    return _sendTokenForAccount(
+      account: account,
+      action: 'unregistered',
+      send: (provider) => provider.unregisterPushToken(
+        school: account.slug,
+        login: account.login,
+        password: account.password,
+        token: token,
+      ),
+    );
+  }
+
   void listenForTokenRefresh() {
     if (!isPushSupported) return;
     FirebaseMessaging.instance.onTokenRefresh.listen((_) async {
@@ -93,6 +114,23 @@ class FcmTokenManager {
   Future<bool> _uploadTokenForAccount({
     required ProviderAccount account,
     required String token,
+  }) {
+    return _sendTokenForAccount(
+      account: account,
+      action: 'registered',
+      send: (provider) => provider.registerPushToken(
+        school: account.slug,
+        login: account.login,
+        password: account.password,
+        token: token,
+      ),
+    );
+  }
+
+  Future<bool> _sendTokenForAccount({
+    required ProviderAccount account,
+    required String action,
+    required Future<bool> Function(SchoolDataProvider provider) send,
   }) async {
     final provider = _providerFor(account.providerType);
     if (!provider.supports(DataProviderCapability.pushNotifications)) {
@@ -105,14 +143,9 @@ class FcmTokenManager {
     }
 
     try {
-      final ok = await provider.registerPushToken(
-        school: account.slug,
-        login: account.login,
-        password: account.password,
-        token: token,
-      );
+      final ok = await send(provider);
       debugPrint(
-        'FcmTokenManager: ${ok ? 'registered' : 'failed'} for ${account.slug}',
+        'FcmTokenManager: ${ok ? action : 'failed'} for ${account.slug}',
       );
       return ok;
     } on Object catch (e) {

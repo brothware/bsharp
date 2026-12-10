@@ -23,6 +23,7 @@ class _InMemoryStore implements KeyValueStore {
 
 class _PushProvider extends DemoDataProvider {
   final registeredLogins = <String>[];
+  final unregisteredTokens = <(String, String)>[];
 
   @override
   Set<DataProviderCapability> get capabilities => {
@@ -37,6 +38,17 @@ class _PushProvider extends DemoDataProvider {
     required String token,
   }) async {
     registeredLogins.add(login);
+    return true;
+  }
+
+  @override
+  Future<bool> unregisterPushToken({
+    required String school,
+    required String login,
+    required String password,
+    required String token,
+  }) async {
+    unregisteredTokens.add((login, token));
     return true;
   }
 }
@@ -170,6 +182,58 @@ void main() {
     await manager.registerTokenForAllAccounts();
 
     expect(provider.registeredLogins, ['legacy']);
+  });
+
+  group('unregisterTokenForAccount', () {
+    const account = ProviderAccount(
+      id: 'gone',
+      providerType: 'mobireg',
+      slug: 'sp1',
+      login: 'current',
+      password: 's',
+    );
+
+    Future<FcmTokenManager> managerWith(_PushProvider provider) async {
+      SharedPreferences.setMockInitialValues({});
+      return FcmTokenManager(
+        accountStorage: AccountStorage(store: _InMemoryStore()),
+        prefs: await SharedPreferences.getInstance(),
+        fetchToken: () async => 'fcm-123',
+        providerFor: (_) => provider,
+      );
+    }
+
+    test('sends the device token for the removed account', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final provider = _PushProvider();
+
+      final ok = await (await managerWith(
+        provider,
+      )).unregisterTokenForAccount(account);
+
+      expect(ok, isTrue);
+      expect(provider.unregisteredTokens, [('current', 'fcm-123')]);
+    });
+
+    test('skips a password-less account', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final provider = _PushProvider();
+
+      await (await managerWith(
+        provider,
+      )).unregisterTokenForAccount(account.copyWith(password: ''));
+
+      expect(provider.unregisteredTokens, isEmpty);
+    });
+
+    test('is a no-op on iOS (no Firebase)', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final provider = _PushProvider();
+
+      await (await managerWith(provider)).unregisterTokenForAccount(account);
+
+      expect(provider.unregisteredTokens, isEmpty);
+    });
   });
 
   test('registerTokenForAllAccounts is a no-op on iOS (no Firebase)', () async {
