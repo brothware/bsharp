@@ -9,9 +9,12 @@ sources that agree with each other:
 - **Static decompile** of its `libapp.so` (Dart 3.13.2, package `rodzic`) with
   Blutter. References like `app_api.dart` point into that decompile.
 
-On 2026-12-10, 3.1.7 (versionCode 116) carried the literal user agent
-`MobiReg/3.1.7 (6f4e7b8)`, which BSharp sends now. Its endpoint strings match
-the tables below.
+On 2026-12-10, 3.1.7 (versionCode 116) was decompiled the same way. It carries
+the literal user agent `MobiReg/3.1.7 (6f4e7b8)`, which BSharp sends now. Its
+endpoints match the tables below, plus `unregister-fcm`. Mail still has a
+single path, the poczta SSO and `/api/messages/*` (`mail_api.dart`,
+`mail_session.dart`); `mail-message` and `mail-unread` are local cache keys,
+not views.
 
 ## Why this matters
 
@@ -80,8 +83,8 @@ view=<name>&format=json&token=<jwt>&JWTToken=<jwt>&pupilId=<id>&<extra params>
   accepts any one of `token`, `JWTToken` or an `Authorization: Bearer` header,
   and does not need `format`. To blend in, send exactly what the official app
   sends.
-- Every view except `users`, `notif-settings` and `register-fcm` needs
-  `pupilId`.
+- Every view except `users`, `notif-settings`, `register-fcm` and
+  `unregister-fcm` needs `pupilId`.
 - `GET` is not accepted: it answers errno 102.
 
 ### Envelope
@@ -163,6 +166,7 @@ None of these were called during the analysis.
 | Operation | Request |
 |---|---|
 | Register FCM token | view `register-fcm`, `token=<fcm token>`, no `pupilId` |
+| Unregister FCM token | view `unregister-fcm`, `token=<fcm token>`, no `pupilId`; sent by `removeAccount` (seen in 3.1.7) |
 | Notification settings | view `notif-settings`, `settings=<JSON of the nine flags>` (the official app sends this once after login) |
 | Poll answer / decline | view `announcement-answer`, `id`, `answer` or `decline=1` |
 | Justifications | REST, Bearer JWT: `GET /api/justifications?pupil_id=`, `GET /api/justifications/<id>`, `POST /api/justifications {pupil_id, message, event_ids}`, `PUT /api/justifications/<id> {message, event_ids}`, `DELETE /api/justifications/<id>` |
