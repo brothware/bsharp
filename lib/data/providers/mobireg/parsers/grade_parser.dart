@@ -56,7 +56,7 @@ ParsedMarks parseMarks(Object data, {required int termId}) {
       ),
   };
   final grades = objectsOf(data['grades'], _view).map((json) {
-    final value = gradeValueOf(_rawValueOf(json));
+    final value = gradeValueOf(stringField(json, 'value', _view));
     final subjectId = intField(json, 'subjectId', _view);
     final weight = json['weight'];
     return ResolvedGrade(
@@ -78,17 +78,6 @@ ParsedMarks parseMarks(Object data, {required int termId}) {
     );
   }).toList();
   return ParsedMarks(grades: grades, teachers: teachers);
-}
-
-String _rawValueOf(Map<String, dynamic> json) {
-  return switch (json['value']) {
-    final String text => text,
-    final num points => '$points',
-    _ => throw FormatException(
-      'View $_view: "value" is neither text nor a number',
-      json.keys.toList(),
-    ),
-  };
 }
 
 List<Teacher> _teachersOf(Object? data) {
